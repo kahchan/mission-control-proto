@@ -15,7 +15,7 @@ Four static HTML pages (host, guest, friend, link maker) share components and pl
 
 | Topic | Decision | Reason |
 |---|---|---|
-| Hosting | GitHub Pages, deployed by GitHub Actions | Kah's choice. HTTPS, so the microphone works |
+| Hosting | GitHub Pages, deployed by GitHub Actions. A push to `main` that changes `prototype/` deploys, if lint, tests and build pass | Kah's choice. HTTPS, so the microphone works |
 | Repo | `mission-control-proto`, public: the app and the design documents | Kah's choice. Free GitHub plans need a public repo for Pages |
 | Language | TypeScript 6.0 | Most of Kah's apps use it, and so does shadcn. `typescript-eslint` does not support 6.1 or later |
 | Components | shadcn/ui, style `base-nova`, on Base UI | The current shadcn default, with the smallest shapes to change |
@@ -178,7 +178,7 @@ A `coder` agent builds each slice, and `reviewer` checks it against the UI check
 
 1. **The microphone may not work inside WhatsApp or Instagram.** Their built-in browsers can block it. Typing still works, and the page offers "Copy link" for Safari or Chrome. Slice 2 tests this.
 2. **Some chat apps may cut the names from a link.** The sample cast then appears. Slice 2 tests this.
-3. **The address shows the GitHub username,** which can affect trust on the friend link (F8). A custom domain removes this later.
+3. **The address is `impreciselyaccurate.com/mission-control-proto`,** and neither name is the show or Poducer. This can affect trust on the friend link (F8).
 4. **GitHub Pages does not permit a commercial SaaS product.** It is correct for a prototype, not for the real product.
 5. **An invented name can match a real company.** Search for each one before use.
 
