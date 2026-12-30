@@ -118,3 +118,21 @@ test('refusing or withdrawing also clears consent', () => {
     assert.deepEqual(after.answers, {})
   }
 })
+
+test('a friend who said no or took it back comes back to that', () => {
+  for (const ended of ['declined', 'withdrawn'] as const) {
+    const state = seededFriend('k', '2026-12-30', ended, null)
+    assert.equal(state.step, ended)
+    assert.equal(guardStep(state, 'welcome'), ended)
+  }
+})
+
+test('a friend who comes back sees what was sent, not an empty form', () => {
+  const sent = { answers: { 1: { kind: 'voice', ms: 4000 } as const }, use: 'air' as const, credit: 'friend' as const }
+  const state = seededFriend('k', '2026-12-30', null, sent)
+  assert.equal(state.step, 'message')
+  assert.equal(state.status, 'sent')
+  assert.deepEqual(state.answers, { 1: { kind: 'voice', ms: 4000 }, 2: { kind: 'skipped' } })
+  assert.equal(guardStep(state, 'thanks'), 'thanks')
+  assert.ok(isFriendState(JSON.parse(JSON.stringify(state))))
+})

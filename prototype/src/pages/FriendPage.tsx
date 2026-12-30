@@ -1,9 +1,10 @@
-import { type ReactNode, useCallback, useEffect, useState } from 'react'
+import { type ReactNode, useCallback, useState } from 'react'
 import { FacilitatorPanel, useSecretTaps } from '@/components/layout/FacilitatorPanel'
+import { ClosedLink } from '@/components/layout/ClosedLink'
 import { FlowShell, type NavStep } from '@/components/layout/FlowShell'
 import { MessageScreen } from '@/components/layout/MessageScreen'
 import { Button } from '@/components/ui/button'
-import { QuestionScreen } from '@/features/friend/QuestionScreen'
+import { QuestionScreen } from '@/components/answer/QuestionScreen'
 import { EndScreen, ThanksScreen, UseScreen, WelcomeScreen } from '@/features/friend/screens'
 import {
   friendReducer,
@@ -15,10 +16,15 @@ import {
 } from '@/features/friend/state'
 import { usePersistentReducer } from '@/hooks/usePersistentReducer'
 import { useStepHistory } from '@/hooks/useStepHistory'
-import { friendQuestions, SHOW } from '@/lib/content'
-import { formatDay, recordingDay, toIsoDay } from '@/lib/dates'
+import { useInvite } from '@/hooks/useInvite'
+import { useVisitorPage } from '@/hooks/useVisitorPage'
+import { friendQuestions, testNote } from '@/lib/content'
+import { formatDay, toIsoDay } from '@/lib/dates'
+import { firstName, toReplies } from '@/lib/model'
 import { parseLink } from '@/lib/personalLink'
-import { clearTakes } from '@/lib/takes'
+import { ShowContext } from '@/lib/show'
+import { deliver, friendInvite } from '@/lib/store'
+import { clearTakes, shareTake } from '@/lib/takes'
 
 const STEPS: { id: FriendStep; label: string }[] = [
   { id: 'message', label: 'Message' },
@@ -45,7 +51,11 @@ export default function FriendPage() {
   const [state, dispatch, reset] = usePersistentReducer(
     'poducer:friend',
     friendReducer,
-    () => seededFriend(link.key, toIsoDay(new Date()), link.at),
+    () => {
+      const today = toIsoDay(new Date())
+      const { ended, sent } = friendInvite(link, today)
+      return seededFriend(link.key, today, link.at ?? ended, sent)
+    },
     (raw): raw is FriendState => isFriendState(raw) && raw.link === link.key,
   )
 
@@ -56,21 +66,31 @@ export default function FriendPage() {
     useCallback((next: FriendStep) => guardStep(state, next), [state]),
   )
 
-  // A second link opened in the same tab changes only the hash, which does not reload the page.
-  useEffect(() => {
-    const reload = () => {
-      reset()
-      location.reload()
-    }
-    addEventListener('hashchange', reload)
-    return () => removeEventListener('hashchange', reload)
-  }, [reset])
-
   const onSecretTap = useSecretTaps(useCallback(() => setPanel(true), []))
-  const { friend, guest } = link
+  const invite = useInvite(() => friendInvite(link, state.today))
+  useVisitorPage(link.token, invite, reset)
+  const { friend, guest, show } = invite
+  const hostFirst = firstName(show.host)
   const questions = friendQuestions(guest)
-  const day = formatDay(recordingDay(state.today))
-  const takeKey = (q: 1 | 2) => `friend:${link.key}:${q}`
+  const day = formatDay(invite.recordOn)
+  const takeKey = (q: 1 | 2) => `${link.key}:${q}`
+  const tell = (type: 'opened' | 'declined' | 'reopened' | 'withdrawn') => {
+    if (link.token) deliver({ type, token: link.token })
+  }
+  const send = () => {
+    dispatch({ type: 'send' })
+    go('thanks')
+    if (!link.token || !state.use) return
+    deliver({
+      type: 'story',
+      token: link.token,
+      replies: toReplies(state.answers, takeKey),
+      use: state.use,
+      credit: state.use === 'air' ? state.credit : null,
+    })
+    shareTake(takeKey(1))
+    shareTake(takeKey(2))
+  }
 
   const jump = (id: string) => {
     clearTakes()
@@ -80,6 +100,7 @@ export default function FriendPage() {
   }
 
   const closed = step === 'withdrawn' || step === 'declined'
+  const title = `A story about ${guest}`
   const nav: NavStep[] = STEPS.slice(1, 6).map(({ id, label }, index, all) => ({
     label,
     current: id === step,
@@ -90,7 +111,7 @@ export default function FriendPage() {
   const previous = PREVIOUS[step]
   const shell = (content: ReactNode, actions?: ReactNode) => (
     <FlowShell
-      navTitle={`A story about ${guest}`}
+      navTitle={title}
       steps={nav}
       counter={step === 'q1' ? '1 of 2' : step === 'q2' ? '2 of 2' : undefined}
       onBack={previous && (() => back(previous))}
@@ -102,23 +123,21 @@ export default function FriendPage() {
   )
 
   const screen = () => {
+    if (invite.cancelled) return <ClosedLink title={title} onSecretTap={onSecretTap} />
     switch (step) {
       case 'message':
         return (
           <MessageScreen
-            linkTitle={`A story about ${guest}`}
-            onOpenLink={() => go('welcome')}
+            linkTitle={title}
+            onOpenLink={() => {
+              tell('opened')
+              go(state.status === 'sent' ? 'thanks' : 'welcome')
+            }}
             onFaceTap={onSecretTap}
           >
-            <p>
-              Hi {friend}. {guest} is a guest on my podcast, {SHOW.name}, and gave me your name. We
-              record on {day}.
-            </p>
-            <p>
-              Will you tell me one story about {guest}? Two questions, about two minutes. {guest}{' '}
-              won’t hear it before the show.
-            </p>
-            <p>{SHOW.hostFirst}</p>
+            {invite.words.map((words) => (
+              <p key={words}>{words}</p>
+            ))}
           </MessageScreen>
         )
       case 'welcome':
@@ -130,6 +149,7 @@ export default function FriendPage() {
             onDecline={() => {
               clearTakes()
               dispatch({ type: 'decline' })
+              tell('declined')
               go('declined')
             }}
           />
@@ -144,11 +164,7 @@ export default function FriendPage() {
             question={questions[q]}
             takeKey={takeKey(q)}
             answer={state.answers[q]}
-            note={
-              q === 1
-                ? 'Test version. Your answers stay on this device and go when you close the page.'
-                : undefined
-            }
+            note={q === 1 ? testNote(invite.connected) : undefined}
             shell={shell}
             onAnswer={(answer) => dispatch({ type: 'answer', q, answer })}
             onNext={() => go(next)}
@@ -170,10 +186,7 @@ export default function FriendPage() {
             shell={shell}
             onUse={(use) => dispatch({ type: 'setUse', use })}
             onCredit={(credit) => dispatch({ type: 'setCredit', credit })}
-            onSend={() => {
-              dispatch({ type: 'send' })
-              go('thanks')
-            }}
+            onSend={send}
           />
         )
       case 'thanks':
@@ -190,6 +203,7 @@ export default function FriendPage() {
             onWithdraw={() => {
               clearTakes()
               dispatch({ type: 'withdraw' })
+              tell('withdrawn')
               go('withdrawn', { replace: true })
             }}
           />
@@ -198,7 +212,7 @@ export default function FriendPage() {
         return (
           <EndScreen
             title="Done. Your story is deleted."
-            text={`${SHOW.hostFirst} is told. ${guest} is not.`}
+            text={`${hostFirst} is told. ${guest} is not.`}
             shell={shell}
           />
         )
@@ -214,6 +228,7 @@ export default function FriendPage() {
                 size="flush"
                 onClick={() => {
                   dispatch({ type: 'reopen' })
+                  tell('reopened')
                   go('welcome', { replace: true })
                 }}
               >
@@ -226,7 +241,7 @@ export default function FriendPage() {
   }
 
   return (
-    <>
+    <ShowContext value={show}>
       {screen()}
       {panel && (
         <FacilitatorPanel
@@ -236,6 +251,6 @@ export default function FriendPage() {
           onClose={() => setPanel(false)}
         />
       )}
-    </>
+    </ShowContext>
   )
 }

@@ -1,14 +1,12 @@
 import { type ReactNode, useRef, useState } from 'react'
-import { Player } from '@/components/answer/Player'
+import { AnswerView } from '@/components/answer/AnswerView'
 import { ChoiceGroup } from '@/components/layout/ChoiceGroup'
-import { StepTitle } from '@/components/layout/FlowShell'
-import { HostFace } from '@/components/layout/ShowArt'
+import { type Shell, StepTitle } from '@/components/layout/FlowShell'
+import { HostByline } from '@/components/layout/ShowArt'
 import { AlertDialog, AlertDialogContent, AlertDialogTrigger } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
-import type { Answer, FriendState } from '@/features/friend/state'
-import { SHOW } from '@/lib/content'
-
-type Shell = (content: ReactNode, actions?: ReactNode) => ReactNode
+import type { FriendState } from '@/features/friend/state'
+import { useShow } from '@/lib/show'
 
 export function WelcomeScreen({
   guest,
@@ -21,23 +19,18 @@ export function WelcomeScreen({
   onDecline: () => void
   shell: Shell
 }) {
+  const { hostFirst } = useShow()
   const facts = [
     'Two short questions. Talk or type.',
     `${guest} does not hear it before the show.`,
-    `You choose what ${SHOW.hostFirst} can say on air.`,
+    `You choose what ${hostFirst} can say on air.`,
   ]
 
   return shell(
     <>
-      <div className="flex items-center gap-2">
-        <HostFace />
-        <div className="flex flex-col">
-          <span className="font-medium">{SHOW.host}</span>
-          <span className="text-sm text-muted-foreground">Host</span>
-        </div>
-      </div>
+      <HostByline />
       <StepTitle>
-        Will you tell {SHOW.hostFirst} a story about {guest}?
+        Will you tell {hostFirst} a story about {guest}?
       </StepTitle>
       <ul className="flex flex-col divide-y">
         {facts.map((fact) => (
@@ -71,6 +64,7 @@ export function UseScreen({
   onSend: () => void
   shell: Shell
 }) {
+  const { hostFirst } = useShow()
   const [tried, setTried] = useState(false)
   const firstUse = useRef<HTMLElement>(null)
   const firstCredit = useRef<HTMLElement>(null)
@@ -84,7 +78,7 @@ export function UseScreen({
 
   return shell(
     <>
-      <StepTitle>How can {SHOW.hostFirst} use it?</StepTitle>
+      <StepTitle>How can {hostFirst} use it?</StepTitle>
       <div className="flex flex-col gap-8">
         <ChoiceGroup
           label="Your story"
@@ -93,8 +87,8 @@ export function UseScreen({
           firstRef={firstUse}
           onChange={onUse}
           options={[
-            { value: 'air', label: `${SHOW.hostFirst} can tell it on air` },
-            { value: 'background', label: `Only for ${SHOW.hostFirst}, not on air` },
+            { value: 'air', label: `${hostFirst} can tell it on air` },
+            { value: 'background', label: `Only for ${hostFirst}, not on air` },
           ]}
         />
         {state.use === 'air' && (
@@ -113,7 +107,7 @@ export function UseScreen({
       </div>
     </>,
     <Button size="lg" onClick={send}>
-      Send to {SHOW.hostFirst}
+      Send to {hostFirst}
     </Button>,
   )
 }
@@ -139,9 +133,10 @@ export function ThanksScreen({
   onWithdraw: () => void
   shell: Shell
 }) {
+  const { hostFirst } = useShow()
   const use =
     state.use === 'background'
-      ? `Only for ${SHOW.hostFirst}, not on air`
+      ? `Only for ${hostFirst}, not on air`
       : state.credit === 'name'
         ? 'On air, with your name'
         : 'On air, from “a friend”'
@@ -150,10 +145,10 @@ export function ThanksScreen({
     <>
       <div className="flex flex-col gap-2">
         <StepTitle>
-          Thanks, {friend}. {SHOW.hostFirst} has your story.
+          Thanks, {friend}. {hostFirst} has your story.
         </StepTitle>
         <p>
-          {SHOW.hostFirst} and {guest} record on {day}.
+          {hostFirst} and {guest} record on {day}.
         </p>
       </div>
       <dl className="flex flex-col divide-y">
@@ -166,7 +161,7 @@ export function ThanksScreen({
           </div>
         ))}
         <div className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 pt-4">
-          <dt className="text-sm text-muted-foreground">How {SHOW.hostFirst} can use it</dt>
+          <dt className="text-sm text-muted-foreground">How {hostFirst} can use it</dt>
           <dd className="col-start-1">{use}</dd>
           <dd className="col-start-2 row-span-2 row-start-1">
             <Button
@@ -186,7 +181,7 @@ export function ThanksScreen({
         </AlertDialogTrigger>
         <AlertDialogContent
           title="Take your story back?"
-          description={`It is deleted, and ${SHOW.hostFirst} is told. ${guest} is not.`}
+          description={`It is deleted, and ${hostFirst} is told. ${guest} is not.`}
           cancel="Keep it"
         >
           <Button variant="destructive" onClick={onWithdraw}>
@@ -194,17 +189,9 @@ export function ThanksScreen({
           </Button>
         </AlertDialogContent>
       </AlertDialog>
-      <p className="text-sm text-muted-foreground">This was a test. Nothing was sent.</p>
+      <p className="text-sm text-muted-foreground">This was a test. Nothing left this device.</p>
     </>,
   )
-}
-
-function AnswerView({ answer, takeKey }: { answer: Answer | undefined; takeKey: string }) {
-  if (answer?.kind === 'voice') return <Player takeKey={takeKey} />
-  if (answer?.kind === 'text') {
-    return <p className="wrap-break-word whitespace-pre-wrap">{answer.text}</p>
-  }
-  return <p className="text-muted-foreground">Skipped</p>
 }
 
 export function EndScreen({

@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 type FacilitatorPanelProps = {
   steps: { id: string; label: string }[]
   onJump: (id: string) => void
-  onRestart: () => void
+  onRestart?: () => void
   onClose: () => void
 }
 
@@ -22,9 +22,11 @@ export function FacilitatorPanel({ steps, onJump, onRestart, onClose }: Facilita
         ))}
       </div>
       <div className="flex gap-2">
-        <Button size="sm" variant="outline" onClick={onRestart}>
-          Restart
-        </Button>
+        {onRestart && (
+          <Button size="sm" variant="outline" onClick={onRestart}>
+            Restart
+          </Button>
+        )}
         <Button size="sm" variant="link" onClick={onClose}>
           Close
         </Button>

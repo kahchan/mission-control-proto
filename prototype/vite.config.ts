@@ -12,7 +12,12 @@ export default defineConfig({
   resolve: { alias: { '@': page('src') } },
   build: {
     rolldownOptions: {
-      input: { index: page('index.html'), friend: page('friend/index.html') },
+      input: {
+        index: page('index.html'),
+        friend: page('friend/index.html'),
+        guest: page('guest/index.html'),
+        host: page('host/index.html'),
+      },
     },
   },
 })

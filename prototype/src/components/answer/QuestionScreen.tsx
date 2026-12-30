@@ -1,10 +1,11 @@
-import { type ReactNode, useState } from 'react'
+import { useState } from 'react'
 import { AnswerInput } from '@/components/answer/AnswerInput'
-import { StepTitle } from '@/components/layout/FlowShell'
+import { type Shell, StepTitle } from '@/components/layout/FlowShell'
 import { Button } from '@/components/ui/button'
-import type { Answer } from '@/features/friend/state'
+import { Collapsible } from '@/components/ui/collapsible'
 import { useDraft } from '@/hooks/useDraft'
 import { useRecorder } from '@/hooks/useRecorder'
+import type { Answer } from '@/lib/model'
 import { hasNoVoice, isBusy } from '@/lib/recorderMachine'
 import { getTake } from '@/lib/takes'
 
@@ -13,10 +14,13 @@ type QuestionScreenProps = {
   takeKey: string
   answer: Answer | undefined
   note?: string
+  /** An answer from another person, closed at first. */
+  example?: string
+  nextLabel?: string
   onAnswer: (answer: Answer) => void
   onNext: () => void
   onSkip?: () => void
-  shell: (content: ReactNode, actions: ReactNode) => ReactNode
+  shell: Shell
 }
 
 export function QuestionScreen({
@@ -24,6 +28,8 @@ export function QuestionScreen({
   takeKey,
   answer,
   note,
+  example,
+  nextLabel = 'Next',
   onAnswer,
   onNext,
   onSkip,
@@ -59,6 +65,7 @@ export function QuestionScreen({
         draft={draft}
         writing={writing}
         recorded={recorded}
+        ms={answer?.kind === 'voice' ? answer.ms : 0}
         onWriting={changeMode}
         onSkip={
           onSkip &&
@@ -68,6 +75,11 @@ export function QuestionScreen({
           })
         }
       />
+      {example && (
+        <Collapsible label="Read an example">
+          <p>{example}</p>
+        </Collapsible>
+      )}
       {note && <p className="text-sm text-muted-foreground">{note}</p>}
     </>,
     <Button
@@ -78,7 +90,7 @@ export function QuestionScreen({
         onNext()
       }}
     >
-      Next
+      {nextLabel}
     </Button>,
   )
 }

@@ -14,6 +14,8 @@ type AnswerInputProps = {
   draft: ReturnType<typeof useDraft>
   writing: boolean
   recorded: boolean
+  /** The length of the recording that is the answer. */
+  ms: number
   onWriting: (writing: boolean) => void
   onSkip?: () => void
 }
@@ -29,6 +31,7 @@ function content({
   draft,
   writing,
   recorded,
+  ms,
   onWriting,
   onSkip,
 }: AnswerInputProps) {
@@ -86,7 +89,7 @@ function content({
           </p>
         )}
         {recorder.interrupted && <p role="status">The recording stopped early.</p>}
-        <Player takeKey={takeKey} />
+        <Player takeKey={takeKey} ms={ms} />
         <div className="flex gap-6">
           <Button variant="link" size="flush" onClick={recorder.start}>
             Record again

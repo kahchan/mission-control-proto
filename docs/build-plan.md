@@ -1,6 +1,6 @@
 # Build plan: shareable prototype
 
-Date: 30 Dec 2026. Status: **slices 1 and 2 (friend flow) are built.** Not tested with a real microphone or on a phone.
+Date: 30 Dec 2026. Status: **the host, guest and friend pages are built and connected.** The friend page is live. The other two are not published yet. Not tested with a real microphone or on a phone. What each page does is in [host-spec.md](host-spec.md) and [guest-spec.md](guest-spec.md).
 Finding IDs (F1, G3 …) refer to [persona-review.md](persona-review.md). Visual rules are in [ui-principles.md](ui-principles.md).
 
 ## Goal
@@ -10,6 +10,15 @@ Three separate URLs, one for each persona. Kah sends a link, watches the tester 
 ## Architecture
 
 Four static HTML pages (host, guest, friend, link maker) share components and plain logic modules. Each persona has one reducer, saved to `sessionStorage`. Steps move through the browser history, but the URL does not change. Audio stays in memory. After the page loads, there are no network calls.
+
+## Changed on 30 Dec 2026: one shared episode
+
+The three pages now show the same episode when they are open in the same browser. This replaces the parts of this plan that say that the pages do not share data, and the "Host" type below.
+
+- The episode is in `localStorage`. `lib/store.ts` is the only file that reads or writes it, so a server can replace that one file later.
+- A guest or friend page can only ask for its own invite and send its own answers. It never gets a friend's story or status.
+- Audio stays in memory. An open page gives a recording to another open page when it asks. When the page closes, the recording is gone.
+- On two devices, the pages cannot reach each other. The host page then plays the guest and the friends: "opened" after 12 seconds, "answered" after 25.
 
 ## Decisions
 

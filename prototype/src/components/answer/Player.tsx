@@ -1,11 +1,13 @@
 import { Pause, Play } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Slider } from '@/components/ui/slider'
+import { useTake } from '@/hooks/useTake'
 import { formatClock } from '@/lib/clock'
-import { getTake } from '@/lib/takes'
 
-export function Player({ takeKey }: { takeKey: string }) {
-  const take = getTake(takeKey)
+type PlayerProps = { takeKey: string; ms: number; label?: string }
+
+export function Player({ takeKey, ms, label = 'your answer' }: PlayerProps) {
+  const take = useTake(takeKey, ms)
   const audio = useRef<HTMLAudioElement>(null)
   const [playing, setPlaying] = useState(false)
   const [atMs, setAtMs] = useState(0)
@@ -22,7 +24,7 @@ export function Player({ takeKey }: { takeKey: string }) {
   if (!take) {
     return (
       <p className="flex min-h-14 items-center">
-        This recording was cleared when the page reloaded.
+        This recording is no longer on this page.
       </p>
     )
   }
@@ -60,7 +62,7 @@ export function Player({ takeKey }: { takeKey: string }) {
       <button
         type="button"
         onClick={toggle}
-        aria-label={playing ? 'Pause' : 'Play your answer'}
+        aria-label={playing ? 'Pause' : `Play ${label}`}
         className="flex size-11 shrink-0 items-center justify-center rounded-full border border-input transition-[background-color,scale] duration-100 hover:bg-accent active:scale-[0.97]"
       >
         {playing ? (
@@ -70,7 +72,7 @@ export function Player({ takeKey }: { takeKey: string }) {
         )}
       </button>
       <Slider
-        label="Position in your answer"
+        label={`Position in ${label}`}
         min={0}
         max={take.ms}
         step={1000}

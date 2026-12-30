@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { HostFace, ShowArt } from '@/components/layout/ShowArt'
-import { SHOW } from '@/lib/content'
+import { useShow } from '@/lib/show'
 
 type MessageScreenProps = {
   children: ReactNode
@@ -10,13 +10,14 @@ type MessageScreenProps = {
 }
 
 export function MessageScreen({ children, linkTitle, onOpenLink, onFaceTap }: MessageScreenProps) {
+  const show = useShow()
   return (
     <main className="flex min-h-dvh flex-col bg-message font-system">
       <header className="flex flex-col items-center gap-1 bg-background py-4">
         <span onClick={onFaceTap}>
           <HostFace />
         </span>
-        <span className="text-sm font-medium">{SHOW.host}</span>
+        <span className="text-sm font-medium">{show.host}</span>
       </header>
       <div className="mx-auto flex w-full max-w-140 flex-col gap-4 px-4 py-6">
         <span className="self-center text-sm text-muted-foreground">Today 09:14</span>
@@ -33,7 +34,7 @@ export function MessageScreen({ children, linkTitle, onOpenLink, onFaceTap }: Me
             <span className="font-medium text-signal underline underline-offset-4">
               {linkTitle}
             </span>
-            <span className="text-sm text-muted-foreground">{SHOW.name}</span>
+            <span className="text-sm text-muted-foreground">{show.name}</span>
           </span>
         </button>
       </div>

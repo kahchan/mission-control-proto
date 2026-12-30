@@ -1,6 +1,6 @@
 # UI principles: shareable prototype
 
-Date: 30 Dec 2026. Status: **in use in the friend flow.** The guest and host flows are not built.
+Date: 30 Dec 2026. Status: **in use in the host, guest and friend pages.**
 
 ## The problem to solve
 
@@ -40,7 +40,7 @@ Two examples. Choices are 8 apart, their group label is 16 above them, and the n
 | List row, top and bottom | 16 | 16 | 16 |
 | Field to field | 24 | 24 | 24 |
 | Heading to content | 24 | 32 | 24 |
-| Group to group | 32 | 32 | 48 |
+| Group to group | 32 | 32 | 32 |
 | Content to action | pinned bar, 24 clear above | 32 | 32 |
 | Box padding | 16 | 24 | 24 |
 | Page gutter | 16 | 48 | 32 |
@@ -51,6 +51,8 @@ Two examples. Choices are 8 apart, their group label is 16 above them, and the n
 - Margins on children. The parent sets the gap.
 - An empty spacer that pushes a button down. This caused G12.
 - A spacing override where a component is used. Change the component file once.
+
+In a dialog that asks a question, the keyboard starts on the safe button, and the main action is on the right. A second action that throws text away is not there while there is text.
 
 A lint rule rejects off-scale spacing classes and margins, so this does not depend on memory.
 

@@ -1,8 +1,9 @@
+import type { Answer, FriendSent } from '../../lib/model.ts'
+
 const STEPS = ['message', 'welcome', 'q1', 'q2', 'use', 'thanks', 'withdrawn', 'declined'] as const
 const STATUSES = ['open', 'sent', 'withdrawn', 'declined'] as const
 
 export type FriendStep = (typeof STEPS)[number]
-export type Answer = { kind: 'voice'; ms: number } | { kind: 'text'; text: string } | { kind: 'skipped' }
 
 export type FriendState = {
   v: 1
@@ -27,7 +28,30 @@ export type FriendAction =
   | { type: 'load'; state: FriendState }
 
 export function initialFriend(link: string, today: string): FriendState {
-  return { v: 1, link, today, step: 'message', answers: {}, use: null, credit: null, status: 'open' }
+  return {
+    v: 1,
+    link,
+    today,
+    step: 'message',
+    answers: {},
+    use: null,
+    credit: null,
+    status: 'open',
+  }
+}
+
+/** The state for a friend who opens the link again after sending. */
+function returningFriend(link: string, today: string, sent: FriendSent): FriendState {
+  const answers = { ...sent.answers }
+  // A skipped question is not sent, so a missing one was skipped.
+  answers[2] ??= { kind: 'skipped' }
+  return {
+    ...initialFriend(link, today),
+    answers,
+    use: sent.use,
+    credit: sent.credit,
+    status: 'sent',
+  }
 }
 
 function withoutAnswer(state: FriendState, q: 1 | 2): FriendState {
@@ -89,13 +113,21 @@ const SEED_ANSWERS = {
     kind: 'text',
     text: 'The night before the first big deadline, the whole plan was redone at my kitchen table. Not one complaint.',
   },
-  2: { kind: 'text', text: 'When I moved house in the rain. No one had to ask for help to arrive.' },
+  2: {
+    kind: 'text',
+    text: 'When I moved house in the rain. No one had to ask for help to arrive.',
+  },
 } as const
 
-export function seededFriend(link: string, today: string, at: string | null): FriendState {
+export function seededFriend(
+  link: string,
+  today: string,
+  at: string | null,
+  sent: FriendSent | null = null,
+): FriendState {
   const initial = initialFriend(link, today)
   const step = STEPS.find((s) => s === at)
-  if (!step) return initial
+  if (!step) return sent ? returningFriend(link, today, sent) : initial
   const state = { ...initial, step }
   switch (step) {
     case 'q2':

@@ -1,8 +1,9 @@
 import { Check } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { ShowArt } from '@/components/layout/ShowArt'
+import { SideNav } from '@/components/layout/SideNav'
 import { Button } from '@/components/ui/button'
-import { SHOW } from '@/lib/content'
+import { useShow } from '@/lib/show'
 
 export type NavStep = {
   label: string
@@ -21,6 +22,14 @@ type FlowShellProps = {
   actions?: ReactNode
 }
 
+/** How a screen puts its content and actions in the frame of its page. */
+export type Shell = (
+  content: ReactNode,
+  actions?: ReactNode,
+  /** Replaces the step's own Back, for a part of a step that Back closes. */
+  onBack?: () => void,
+) => ReactNode
+
 export function FlowShell({
   navTitle,
   steps,
@@ -30,6 +39,7 @@ export function FlowShell({
   children,
   actions,
 }: FlowShellProps) {
+  const show = useShow()
   const poweredBy = (
     <span className="text-sm text-muted-foreground" onClick={onSecretTap}>
       Powered by Poducer
@@ -43,7 +53,7 @@ export function FlowShell({
           <span onClick={onSecretTap}>
             <ShowArt />
           </span>
-          <span className="min-w-0 grow truncate text-sm font-medium">{SHOW.name}</span>
+          <span className="min-w-0 grow truncate text-sm font-medium">{show.name}</span>
           {counter && <span className="text-sm text-muted-foreground tabular-nums">{counter}</span>}
           {onBack ? (
             <Button variant="link" className="text-sm" onClick={onBack}>
@@ -55,14 +65,7 @@ export function FlowShell({
         </div>
       </header>
 
-      <nav
-        aria-label="Your steps"
-        className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-6 border-r bg-sidebar p-4 lg:flex"
-      >
-        <div className="flex h-11 items-center gap-2 px-2">
-          <ShowArt />
-          <span className="truncate text-sm font-medium">{SHOW.name}</span>
-        </div>
+      <SideNav label="Your steps" className="sticky top-0 hidden h-dvh lg:flex">
         <div className="flex grow flex-col gap-2">
           <span className="px-2 text-sm text-muted-foreground">{navTitle}</span>
           <ol className="flex flex-col">
@@ -83,7 +86,7 @@ export function FlowShell({
           </ol>
         </div>
         <div className="px-2">{poweredBy}</div>
-      </nav>
+      </SideNav>
 
       <main className="flex min-w-0 grow flex-col">
         <div className="mx-auto flex w-full max-w-140 grow flex-col lg:max-w-164 lg:grow-0 lg:gap-8 lg:px-12 lg:py-16">

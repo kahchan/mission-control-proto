@@ -50,3 +50,26 @@ test('key follows the names only', () => {
   assert.equal(parseLink('#f=A&g=B').key, parseLink('#g=B&f=A&at=use&panel=1').key)
   assert.notEqual(parseLink('#f=A&g=B').key, parseLink('#f=A&g=C').key)
 })
+
+test('a host link carries the show, the day and the token', () => {
+  const hash = buildHash({
+    guest: 'Ana',
+    show: 'Café & Co.',
+    host: 'Mara Ellison',
+    when: '2027-01-21T10:30',
+    mode: 'online',
+    token: 'ab12cd34',
+  })
+  const link = parseLink(hash)
+  assert.equal(link.show, 'Café & Co.')
+  assert.equal(link.host, 'Mara Ellison')
+  assert.equal(link.recordOn, '2027-01-21')
+  assert.equal(link.time, '10:30')
+  assert.equal(link.mode, 'online')
+  assert.equal(link.key, 'ab12cd34')
+})
+
+test('ignores a bad day, time, mode or token', () => {
+  const link = parseLink('#d=2027-02-31T25:00&m=x&t=<b>')
+  assert.deepEqual([link.recordOn, link.time, link.mode, link.token], [null, null, null, null])
+})
