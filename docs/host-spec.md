@@ -13,7 +13,7 @@ Mara makes a weekly show alone, on a laptop, between two other jobs. Mara asks t
 3. Text is `text-sm`. Page title `text-xl` 600. Section title `text-lg` 600. Four sizes at most.
 4. Spacing: 8 in one thing, 16 for padding and from a section title to its content, 32 between sections, 24 from the page header to the tabs. (This replaces 48 for host groups: with 32 before an action, the levels did not nest.)
 5. No cards, badges, toasts, tooltips or help text under a heading.
-6. Status is a shape and words: an empty ring (not sent), a half ring (copied), a ring with a dot (opened), a solid ink dot (answered), a dash (said no, took it back, cancelled), a solid blue dot (new).
+6. Status is a shape and words: an empty ring (not sent), a half ring (copied), a ring with a dot (opened), a solid ink dot (answered), a dash (said no, took it back, cancelled), an orange dot with an ink ring (new).
 7. Do not use a pronoun for the host, or for a guest that the tester made.
 
 ## Address
@@ -30,8 +30,8 @@ Mara makes a weekly show alone, on a laptop, between two other jobs. Mara asks t
 
 `components/layout/AppShell.tsx`. The same nav surface as `FlowShell` (240, `bg-sidebar`, 16 inside), so the three pages look like one product. Move what they share to one place if it stays simple.
 
-- Top: show art and show name. Then "Episodes", 36 high. Then the episodes that are not cancelled: guest name, short date, blue dot when something is new. Rows 36 high.
-- Bottom: "Poducer". Five quick taps open the test controls.
+- Top: show art and show name. Then "Episodes", 36 high. Then the episodes that are not cancelled: guest name, short date, orange dot when something is new. Rows 36 high.
+- Bottom: the dopod logo. Five quick taps open the test controls.
 - Below 1024 px: a header 56 high with show art, name and a "Menu" button. The menu is a sheet from the left, 280 wide, no blur (base-ui Dialog). It closes after a tap on a link.
 - Content: 32 at the sides and 32 above on a laptop, 16 and 24 on a phone, max 1040.
 
@@ -56,7 +56,7 @@ Only the first row that needs the host has a filled button. The others are outli
 
 - Header: guest name as the title. Below it "Thursday 21 January, 10:00 · In the studio · in 22 days".
 - Next step: one line below that. A link to the right tab (and friend) when Mara is on another tab, and plain text in the same place when Mara is on it. It must not move the tabs.
-- Four tabs, as links with the line style: Research, Answers, Friends, Host doc. 44 high, 24 between them, 2 px ink line. "Answers 5" and "Friends 1 of 4" show the count, and a blue dot when something is new. On a phone they scroll sideways and do not wrap.
+- Four tabs, as links with the line style: Research, Answers, Friends, Host doc. 44 high, 24 between them, 2 px ink line. "Answers 5" and "Friends 1 of 4" show the count, and a orange dot when something is new. On a phone they scroll sideways and do not wrap.
 
 ### New marks
 
@@ -84,7 +84,7 @@ A list (320) and a detail pane, 32 apart. See the wireframe in UI principles, se
 - **Said no** and **took it back:** one sentence. Nothing of the story stays.
 - "Add a friend" below the list: name, how they know the guest, contact. Only the name is necessary. "Remove" only while nothing is sent, with "Removed. Undo" in place of the row.
 - The message says "gave me your name" only when the guest named the friend.
-- No friends: "{guest} has not named anyone yet." and "Add a friend".
+- No friends: "{guest} has not named anyone yet.", "Add a friend" and a poster. The poster goes when the form opens.
 
 ### Host doc
 
@@ -110,11 +110,11 @@ Test controls: "Example" (sample), "New host" (empty), and for each person who h
 A host with no show sees the setup, not the sample. `#at=home` and "Example" load the sample. "New host" gives an empty start, and a refresh keeps it.
 
 ### Set up your show
-One page with no nav, with "Poducer" above the title. Title "Set up your show". Forms are 560 wide, fields 24 apart.
+One page with no nav, with the dopod logo above the title. On a laptop, a poster fills the right half. Title "Set up your show". Forms are 560 wide, fields 24 apart.
 - "Show name", "Your name": necessary. "Studio address": optional, guests see it in the prep pack.
 - "Show artwork": optional. The current artwork (64) or initials (a blank square until there is a name), then "Choose an image" and "Remove". The image is made 256 × 256 before it is stored. It replaces the initials on all three pages. If the browser cannot store it: "This browser did not keep the change."
 - "Continue" (filled). An empty necessary field says "Write the show name." and gets focus. Next page: the first new episode.
-- Later: "Show settings" in the nav, above "Poducer". The same form, with "Save". Address `#page=settings`.
+- Later: "Show settings" in the nav, above the logo. The same form, with "Save". Address `#page=settings`.
 
 ### New episode
 Address `#page=new`. "New episode" is an outlined button on the Episodes page, on the title row, and the filled one when there are no episodes.

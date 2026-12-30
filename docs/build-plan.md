@@ -51,7 +51,7 @@ The three pages now show the same episode when they are open in the same browser
 
 - **At the recorder, once:** "Test version. Your recording stays on this device and goes when you close the page."
 - **On the last screen, once:** "This was a test. Nothing was sent."
-- **Link preview in chat apps:** "Poducer prototype. A test version for a feedback call."
+- **Link preview in chat apps:** "dopod prototype. A test version for a feedback call."
 
 These lines break product rule 4 on purpose. A real person must not believe that Mara has their story.
 
@@ -65,14 +65,14 @@ These lines break product rule 4 on purpose. A real person must not believe that
 
 ## Controls for Kah
 
-- Five quick taps on "Powered by Poducer" open a panel: jump to any screen, next event, restart.
+- Five quick taps on "Powered by dopod" open a panel: jump to any screen, next event, restart.
 - `&at=<screen>` in a link opens that screen directly. Use this when the tester has the phone.
 
 ## The host works alone
 
 - After Mara copies a link, "opened" arrives in about 12 seconds and "answered" in about 25 seconds. The panel can trigger them at once.
 - Two starts: a new host with no episodes, or `&at=home` with four episodes in progress.
-- A copied link opens the sample guest or friend page on this site. It does not use `poducer.com`.
+- A copied link opens the sample guest or friend page on this site. It does not use `dopod.com`.
 
 ## State
 
@@ -187,7 +187,7 @@ A `coder` agent builds each slice, and `reviewer` checks it against the UI check
 
 1. **The microphone may not work inside WhatsApp or Instagram.** Their built-in browsers can block it. Typing still works, and the page offers "Copy link" for Safari or Chrome. Slice 2 tests this.
 2. **Some chat apps may cut the names from a link.** The sample cast then appears. Slice 2 tests this.
-3. **The address is `impreciselyaccurate.com/mission-control-proto`,** and neither name is the show or Poducer. This can affect trust on the friend link (F8).
+3. **The address is `impreciselyaccurate.com/mission-control-proto`,** and neither name is the show or dopod. This can affect trust on the friend link (F8).
 4. **GitHub Pages does not permit a commercial SaaS product.** It is correct for a prototype, not for the real product.
 5. **An invented name can match a real company.** Search for each one before use.
 

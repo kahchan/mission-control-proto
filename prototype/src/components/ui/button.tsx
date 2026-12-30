@@ -11,14 +11,14 @@ export const buttonVariants = cva(
         default:
           'bg-primary text-primary-foreground hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground',
         outline: 'border-input bg-background hover:bg-accent disabled:text-muted-foreground',
-        link: 'text-signal underline-offset-4 hover:underline disabled:text-muted-foreground',
+        link: 'underline decoration-input underline-offset-4 hover:decoration-current disabled:text-muted-foreground',
         destructive: 'bg-destructive text-primary-foreground hover:bg-destructive/90',
       },
       size: {
         sm: 'h-9 px-4 text-sm pointer-coarse:h-11',
         default: 'h-11 px-4 text-base',
         lg: 'h-13 px-6 text-base lg:min-w-40',
-        flush: 'h-11 px-0 text-base',
+        flush: 'h-11 border-0 px-0 text-base',
         icon: 'size-9 pointer-coarse:size-11',
       },
     },

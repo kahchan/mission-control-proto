@@ -45,6 +45,7 @@ export default function GuestPage() {
   const [link] = useState(() => parseLink(location.hash))
   const [run, setRun] = useState(0)
   const [panel, setPanel] = useState(link.panel)
+  const [landing, setLanding] = useState(false)
 
   const seed = (today: string, at: string | null, returning: boolean) => {
     const invite = guestInvite(link, today)
@@ -78,6 +79,7 @@ export default function GuestPage() {
   const send = () => {
     if (!state.name.trim()) return go('basics')
     dispatch({ type: 'send' })
+    setLanding(step !== 'thanks')
     if (step === 'thanks') {
       // The step does not change, so the step history does neither of these.
       ignoreDoubleTap()
@@ -226,6 +228,8 @@ export default function GuestPage() {
           <ThanksScreen
             state={state}
             takeKey={takeKey}
+            landing={landing}
+            onLanded={() => setLanding(false)}
             onChange={go}
             onSend={send}
             onPack={() => go('pack')}

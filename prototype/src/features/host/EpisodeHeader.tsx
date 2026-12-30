@@ -4,12 +4,14 @@ import { flushSync } from 'react-dom'
 import { Button } from '@/components/ui/button'
 import { EpisodeMenu } from '@/features/host/EpisodeMenu'
 import { NewDot, Status } from '@/features/host/Status'
+import { useChanged } from '@/hooks/useChanged'
 import { MODE_LABEL } from '@/lib/content'
 import { formatDay, relativeDay, toIsoDay } from '@/lib/dates'
 import { ignoreDoubleTap } from '@/lib/doubleTap'
 import { routeHash } from '@/lib/hostRoute'
 import { isNew } from '@/lib/model'
 import type { Episode, Workspace } from '@/lib/model'
+import { FADE_IN } from '@/lib/motion'
 import { hostStore } from '@/lib/store'
 import { answerCount, friendCount, hasNewFriend, nextStep, type Tab } from '@/lib/nextStep'
 
@@ -63,7 +65,14 @@ export function EpisodeHeader({
     more.current?.focus()
   }
 
-  const status = <Status mark={step.mark}>{step.text}</Status>
+  // Only news fades. Reading an answer also changes the step, and that is no news.
+  const changed = useChanged(step.text)
+  const arrived = changed && step.mark === 'new'
+  const status = (
+    <span key={step.text} className={cn('min-w-0', arrived && FADE_IN)}>
+      <Status mark={step.mark}>{step.text}</Status>
+    </span>
+  )
   const here = tab === step.tab && (!step.friend || step.friend === friend)
   // On a phone an open friend is a page of its own, with only the guest's name above it.
   const under = tab === 'friends' && episode.friends.some((f) => f.token === friend)
@@ -101,12 +110,15 @@ export function EpisodeHeader({
               Restore
             </Button>
           </div>
-        ) : here ? (
-          <div className={cn(STEP, away)}>{status}</div>
         ) : (
+          // One element for both, or a change of tab would make the step fade in again.
           <a
-            href={routeHash({ episode: episode.id, tab: step.tab, friend: step.friend })}
-            className={cn(STEP, 'underline underline-offset-4', away)}
+            href={
+              here
+                ? undefined
+                : routeHash({ episode: episode.id, tab: step.tab, friend: step.friend })
+            }
+            className={cn(STEP, !here && 'underline underline-offset-4', away)}
           >
             {status}
           </a>

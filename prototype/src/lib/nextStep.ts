@@ -76,7 +76,7 @@ export function nextStep(ws: Workspace, episode: Episode, now: number): NextStep
     host(`Send ${name} the new date`, 'Send the date', tab, mark, friend)
   if (episode.outdated && episode.status !== 'answered')
     return newDate(guest, 'answers', episode.status)
-  const dated = friends.filter((f) => f.outdated && (f.status === 'copied' || f.status === 'opened'))
+  const dated = friends.filter(hasOldDate)
   if (dated.length > 0) {
     const [first] = dated
     const who = dated.length === 1 ? firstName(first.name) : `${dated.length} friends`
@@ -102,8 +102,7 @@ export function nextStep(ws: Workspace, episode: Episode, now: number): NextStep
     )
   }
 
-  if (episode.status !== 'answered')
-    return wait(`Waiting for ${guest}`, 'answers', episode.status)
+  if (episode.status !== 'answered') return wait(`Waiting for ${guest}`, 'answers', episode.status)
   const open = friends.filter((f) => f.status === 'copied' || f.status === 'opened')
   const mark = open.some((f) => f.status === 'opened') ? 'opened' : 'copied'
   if (open.length === 1)
@@ -159,11 +158,18 @@ export function consentLine(friend: Friend): string {
   return `Can say it on air, with ${firstName(friend.name)}’s name`
 }
 
-/** Which friend to show first: a new answer, then the first that needs the host, then the first. */
+function hasOldDate(friend: Friend): boolean {
+  return Boolean(friend.outdated) && (friend.status === 'copied' || friend.status === 'opened')
+}
+
+/** Which friend to show first: the same order as the next step, then the first. */
 export function firstFriend(ws: Workspace, episode: Episode): Friend | undefined {
   const { friends } = episode
   return (
-    friends.find((f) => isNew(ws, f)) ?? friends.find((f) => f.status === 'unsent') ?? friends[0]
+    friends.find((f) => isNew(ws, f)) ??
+    friends.find(hasOldDate) ??
+    friends.find((f) => f.status === 'unsent') ??
+    friends[0]
   )
 }
 

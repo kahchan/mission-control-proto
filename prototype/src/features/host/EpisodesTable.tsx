@@ -1,5 +1,7 @@
+import { Poster } from '@/components/brand/Poster'
 import { LinkButton } from '@/components/ui/button'
 import { Status } from '@/features/host/Status'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { formatShortDay, relativeDay, toIsoDay } from '@/lib/dates'
 import { routeHash } from '@/lib/hostRoute'
 import type { Episode, Workspace } from '@/lib/model'
@@ -34,6 +36,7 @@ function Action({ episode, step, filled }: Row) {
 }
 
 export function EpisodesTable({ ws, now }: { ws: Workspace; now: number }) {
+  const laptop = useMediaQuery('(min-width: 1024px)')
   const today = toIsoDay(new Date(now))
   const steps = byDate(ws.episodes).map((episode) => ({
     episode,
@@ -56,7 +59,12 @@ export function EpisodesTable({ ws, now }: { ws: Workspace; now: number }) {
           New episode
         </LinkButton>
       </div>
-      {rows.length === 0 && <p className="text-sm">No episodes yet.</p>}
+      {rows.length === 0 && (
+        <>
+          <p className="text-sm">No episodes yet.</p>
+          <Poster art="plan" wide={laptop} className="rounded-xl" />
+        </>
+      )}
       {rows.length > 0 && (
         <>
           <table className="hidden w-full text-left text-sm whitespace-nowrap lg:table">

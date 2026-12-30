@@ -2,7 +2,7 @@ import { createContext, useContext } from 'react'
 import { SAMPLE_SHOW } from './content.ts'
 import { firstName, initials } from './model.ts'
 
-/** The show on the page. Guests and friends see the show, not Poducer. */
+/** The show on the page. Guests and friends see the show, not dopod. */
 export const ShowContext = createContext(SAMPLE_SHOW)
 
 export function useShow() {

@@ -16,7 +16,7 @@ import {
   toReplies,
 } from './model.ts'
 import type { Action, Episode, Workspace } from './model.ts'
-import { docKey, friendLabel, nextStep } from './nextStep.ts'
+import { docKey, firstFriend, friendLabel, nextStep } from './nextStep.ts'
 import { OPEN_REPLIES, sampleWorkspace } from './sample.ts'
 
 const NOW = 1_000_000
@@ -489,4 +489,18 @@ test('a message with a short date that is already out is reported, and the new d
   assert.equal(step(friends), 'Send 2 friends the new date')
   assert.match(step(run(friends, copy('jo'))), /^Send tom the new date$/i)
   assert.equal(step(run(friends, copy('jo'), copy('tom'))), 'Waiting for 2 friends')
+})
+
+test('a friend who said no before a move, and then comes back, needs the new date', () => {
+  const move = { type: 'moveEpisode', id: 'e1', recordOn: '2027-02-04', time: '10:00' } as const
+  const ws = run(
+    start,
+    intake([person('jo'), person('tom')]),
+    { type: 'copied', token: 'tom', at: NOW },
+    { type: 'declined', token: 'tom', at: NOW },
+    move,
+    { type: 'reopened', token: 'tom', at: NOW },
+  )
+  assert.equal(only(ws).friends[1].outdated, true)
+  assert.equal(firstFriend({ ...ws, seen: { guest001: NOW, tom: NOW } }, only(ws))?.token, 'tom')
 })

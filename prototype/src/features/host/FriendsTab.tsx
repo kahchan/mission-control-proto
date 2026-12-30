@@ -1,6 +1,7 @@
 import { cn } from 'cn'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
+import { Poster } from '@/components/brand/Poster'
 import { TextField } from '@/components/layout/TextField'
 import { Button, LinkButton } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
@@ -8,6 +9,7 @@ import { MessageCard } from '@/features/host/MessageCard'
 import { ReplyView } from '@/features/host/ReplyView'
 import { Status } from '@/features/host/Status'
 import { replaceHash } from '@/hooks/useHostRoute'
+import { useChanged } from '@/hooks/useChanged'
 import { useMarkSeen } from '@/hooks/useMarkSeen'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { friendQuestions } from '@/lib/content'
@@ -15,6 +17,7 @@ import { ignoreDoubleTap } from '@/lib/doubleTap'
 import { routeHash } from '@/lib/hostRoute'
 import { firstName, isNew, isUnanswered, newToken } from '@/lib/model'
 import type { Episode, Friend, Workspace } from '@/lib/model'
+import { FADE_IN } from '@/lib/motion'
 import { consentLine, firstFriend, friendLabel } from '@/lib/nextStep'
 import { useShow } from '@/lib/show'
 import { friendLink, friendWords, hostStore } from '@/lib/store'
@@ -86,7 +89,7 @@ export function FriendsTab({ ws, episode, friendToken, now, onCopied }: FriendsT
   }
 
   return (
-    <div className="flex items-start gap-8 text-sm">
+    <div className="flex flex-col items-start gap-8 text-sm lg:flex-row">
       <div
         className={cn(
           'w-full flex-col gap-4 lg:flex lg:w-80 lg:shrink-0',
@@ -156,8 +159,14 @@ export function FriendsTab({ ws, episode, friendToken, now, onCopied }: FriendsT
         )}
       </div>
 
+      {rows.length === 0 && !adding && !episode.cancelled && (
+        <div className="w-full max-w-96">
+          <Poster art="meet" className="rounded-xl" />
+        </div>
+      )}
+
       {selected && (
-        <div className="flex max-w-140 min-w-0 grow flex-col gap-4">
+        <div className="flex w-full max-w-140 min-w-0 grow flex-col gap-4">
           <LinkButton
             href={hrefOf()}
             size="flush"
@@ -231,6 +240,7 @@ function FriendDetail({
   const show = useShow()
   const name = firstName(friend.name)
   const { status, token, contact } = friend
+  const arrived = useChanged(status === 'answered')
   const [changing, setChanging] = useState(false)
   const changeButton = useRef<HTMLButtonElement>(null)
   const cancelChange = () => {
@@ -334,7 +344,7 @@ function FriendDetail({
       {status === 'withdrawn' && <p>{name} took the story back.</p>}
 
       {status === 'answered' && (
-        <>
+        <div className={cn('flex flex-col gap-4', arrived && FADE_IN)}>
           <p
             className={
               friend.use === 'background' ? 'rounded-lg bg-muted p-4 font-semibold' : 'font-medium'
@@ -361,7 +371,7 @@ function FriendDetail({
               onCheckedChange={(inDoc) => hostStore.dispatch({ type: 'setInDoc', token, inDoc })}
             />
           </label>
-        </>
+        </div>
       )}
     </div>
   )

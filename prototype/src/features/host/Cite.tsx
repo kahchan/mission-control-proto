@@ -11,7 +11,7 @@ export function Cite({ numbers, sources }: { numbers: number[]; sources: Researc
         <Popover key={n}>
           <PopoverTrigger
             aria-label={`Source ${n}`}
-            className="relative rounded-sm text-sm font-medium text-signal tabular-nums after:absolute after:inset-0 after:-z-10 hover:bg-accent pointer-coarse:after:-inset-x-0.5 pointer-coarse:after:-inset-y-3 pointer-coarse:first:after:-left-3.5 pointer-coarse:last:after:-right-3.5 print:text-xs print:text-foreground"
+            className="relative rounded-sm text-sm font-medium tabular-nums after:absolute after:inset-0 after:-z-10 hover:bg-accent pointer-coarse:after:-inset-x-0.5 pointer-coarse:after:-inset-y-3 pointer-coarse:first:after:-left-3.5 pointer-coarse:last:after:-right-3.5 print:text-xs"
           >
             [{n}]
           </PopoverTrigger>

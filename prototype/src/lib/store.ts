@@ -31,6 +31,7 @@ import type { LinkInfo } from './personalLink.ts'
  * two halves become two APIs: the host signs in, and a visitor has only a link.
  */
 
+// The first name of the product. A new one here loses the work of people who have used the page.
 const KEY = 'poducer:workspace'
 
 const listeners = new Set<() => void>()

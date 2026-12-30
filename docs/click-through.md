@@ -104,3 +104,23 @@ A show, a guest and a friend that are not in the sample. 1280 × 800 and 390 × 
 | Review | New episode | The link that the host gave was never shown again | On the Research tab |
 
 Not tested: a real microphone and voice, a real phone, a real printer, "Add to calendar" on an iPhone, full browser storage.
+
+### 4. Motion, the dopod name and brand (30 Dec 2026)
+
+The sample host, Owen and a friend that Owen named, in three open tabs, plus a new host. 1280 × 800, 1024 × 768 and 390 × 664. All of these are fixed.
+
+| Found | Where | Fault | Change |
+|---|---|---|---|
+| Mara | Host doc | "Move down" made the page jump, and the button left the pointer | The segments slide and the button stays |
+| Mara | Header | The next step faded again on each change of tab | Only news fades |
+| Mara | Friends | The first "New" mark looked like "Opened" | More orange, thinner ring |
+| Mara | Research | An underline made each source number look like a box | No underline |
+| Rosa | Thanks | Two lines did not move with the rest | All of it comes in together |
+| Review | Guest, "Send the changes" | The page that Owen was reading went blank for a moment | No motion on a page that is already open |
+| Review | Friends | The poster stayed beside the "Add a friend" form | It goes when the form opens |
+| Review | After a move | A friend who said no and then came back never got the new date | "Send Rosa the new date" |
+| Review | After a move | The header named one friend, and the tab opened another | One order |
+
+Known and not changed: if the host moves a recording and then moves it back, the page still says that the date changed.
+
+Not tested: a real microphone and voice, a real phone, a real printer, "Add to calendar" on an iPhone.

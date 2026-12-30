@@ -1,3 +1,4 @@
+import { cn } from 'cn'
 import { type ReactNode, useRef, useState } from 'react'
 import { AnswerView } from '@/components/answer/AnswerView'
 import { ChoiceGroup } from '@/components/layout/ChoiceGroup'
@@ -6,6 +7,8 @@ import { HostByline } from '@/components/layout/ShowArt'
 import { AlertDialog, AlertDialogContent, AlertDialogTrigger } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 import type { FriendState } from '@/features/friend/state'
+import { useChanged } from '@/hooks/useChanged'
+import { FADE_IN, LAND, LAND_NEXT } from '@/lib/motion'
 import { useShow } from '@/lib/show'
 
 export function WelcomeScreen({
@@ -68,7 +71,9 @@ export function UseScreen({
   const [tried, setTried] = useState(false)
   const firstUse = useRef<HTMLElement>(null)
   const firstCredit = useRef<HTMLElement>(null)
-  const needsCredit = state.use === 'air' && !state.credit
+  const onAir = state.use === 'air'
+  const chosen = useChanged(onAir)
+  const needsCredit = onAir && !state.credit
 
   const send = () => {
     if (state.use && !needsCredit) return onSend()
@@ -91,18 +96,20 @@ export function UseScreen({
             { value: 'background', label: `Only for ${hostFirst}, not on air` },
           ]}
         />
-        {state.use === 'air' && (
-          <ChoiceGroup
-            label="Your name"
-            value={state.credit}
-            missing={tried && needsCredit}
-            firstRef={firstCredit}
-            onChange={onCredit}
-            options={[
-              { value: 'name', label: 'Say my name' },
-              { value: 'friend', label: 'Say “a friend”' },
-            ]}
-          />
+        {onAir && (
+          <div className={cn(chosen && FADE_IN, chosen && 'motion-safe:slide-in-from-top-2')}>
+            <ChoiceGroup
+              label="Your name"
+              value={state.credit}
+              missing={tried && needsCredit}
+              firstRef={firstCredit}
+              onChange={onCredit}
+              options={[
+                { value: 'name', label: 'Say my name' },
+                { value: 'friend', label: 'Say “a friend”' },
+              ]}
+            />
+          </div>
         )}
       </div>
     </>,
@@ -119,6 +126,8 @@ export function ThanksScreen({
   takeKey,
   day,
   guest,
+  landing,
+  onLanded,
   onChange,
   onWithdraw,
   shell,
@@ -129,6 +138,9 @@ export function ThanksScreen({
   takeKey: (q: 1 | 2) => string
   day: string
   guest: string
+  /** True when the friend comes here from a send, and not to look again. */
+  landing: boolean
+  onLanded: () => void
   onChange: () => void
   onWithdraw: () => void
   shell: Shell
@@ -143,7 +155,7 @@ export function ThanksScreen({
 
   return shell(
     <>
-      <div className="flex flex-col gap-2">
+      <div className={cn('flex flex-col gap-2', landing && LAND)}>
         <StepTitle>
           Thanks, {friend}. {hostFirst} has your story.
         </StepTitle>
@@ -151,7 +163,7 @@ export function ThanksScreen({
           {hostFirst} and {guest} record on {day}.
         </p>
       </div>
-      <dl className="flex flex-col divide-y">
+      <dl className={cn('flex flex-col divide-y', landing && LAND_NEXT)} onAnimationEnd={onLanded}>
         {([1, 2] as const).map((q) => (
           <div key={q} className="flex flex-col gap-1 py-4 first:pt-0 last:pb-0">
             <dt className="text-sm text-muted-foreground">{questions[q]}</dt>
@@ -176,7 +188,15 @@ export function ThanksScreen({
         </div>
       </dl>
       <AlertDialog>
-        <AlertDialogTrigger render={<Button variant="link" size="flush" className="self-start" />}>
+        <AlertDialogTrigger
+          render={
+            <Button
+              variant="link"
+              size="flush"
+              className={cn('self-start', landing && LAND_NEXT)}
+            />
+          }
+        >
           Take my story back
         </AlertDialogTrigger>
         <AlertDialogContent
@@ -189,7 +209,9 @@ export function ThanksScreen({
           </Button>
         </AlertDialogContent>
       </AlertDialog>
-      <p className="text-sm text-muted-foreground">This was a test. Nothing left this device.</p>
+      <p className={cn('text-sm text-muted-foreground', landing && LAND_NEXT)}>
+        This was a test. Nothing left this device.
+      </p>
     </>,
   )
 }

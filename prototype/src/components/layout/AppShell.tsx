@@ -1,4 +1,5 @@
 import { type ReactNode, useRef, useState } from 'react'
+import { Wordmark } from '@/components/brand/Wordmark'
 import { ShowArt } from '@/components/layout/ShowArt'
 import { SideNav } from '@/components/layout/SideNav'
 import { Button } from '@/components/ui/button'
@@ -22,8 +23,8 @@ export function AppShell({
   const content = (
     <>
       <div className="flex min-h-0 grow flex-col overflow-y-auto">{nav}</div>
-      <span className="px-2 text-sm text-muted-foreground" onClick={onSecretTap}>
-        Poducer
+      <span className="px-2" onClick={onSecretTap}>
+        <Wordmark />
       </span>
     </>
   )

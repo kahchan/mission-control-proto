@@ -1,7 +1,10 @@
+import { cn } from 'cn'
 import type { ReactNode } from 'react'
 import { Cite } from '@/features/host/Cite'
+import { useChanged } from '@/hooks/useChanged'
 import { firstName } from '@/lib/model'
 import type { Episode } from '@/lib/model'
+import { FADE_IN } from '@/lib/motion'
 import { isResearching } from '@/lib/nextStep'
 import { researchFor } from '@/lib/research'
 
@@ -18,7 +21,9 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 export function ResearchTab({ episode, now }: { episode: Episode; now: number }) {
   const name = firstName(episode.guest)
-  if (isResearching(episode, now)) {
+  const researching = isResearching(episode, now)
+  const arrived = useChanged(researching)
+  if (researching) {
     return (
       <div className="flex flex-col gap-4 text-sm">
         <p role="status" className="font-medium">
@@ -36,7 +41,7 @@ export function ResearchTab({ episode, now }: { episode: Episode; now: number })
   const research = researchFor(episode.research)
   if (!research) {
     return (
-      <div className="flex max-w-140 flex-col gap-4 text-sm">
+      <div className={cn('flex max-w-140 flex-col gap-4 text-sm', arrived && FADE_IN)}>
         <p>
           This prototype does not search the web. The host doc starts with questions that suit any
           guest.
@@ -49,7 +54,7 @@ export function ResearchTab({ episode, now }: { episode: Episode; now: number })
   const cite = (numbers: number[]) => <Cite numbers={numbers} sources={sources} />
 
   return (
-    <div className="flex max-w-140 flex-col gap-8 text-sm">
+    <div className={cn('flex max-w-140 flex-col gap-8 text-sm', arrived && FADE_IN)}>
       <Section title="In short">
         <p>
           {summary.text}

@@ -10,7 +10,7 @@ export function calendarFile(event: {
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Poducer//Prototype//EN',
+    'PRODID:-//dopod//Prototype//EN',
     'BEGIN:VEVENT',
     `UID:${escape(event.uid)}@poducer`,
     `DTSTAMP:${stamp(event.now)}Z`,

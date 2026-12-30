@@ -1,10 +1,13 @@
+import { cn } from 'cn'
 import { useState } from 'react'
 import { Player } from '@/components/answer/Player'
 import { Recorder } from '@/components/answer/Recorder'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
+import { useChanged } from '@/hooks/useChanged'
 import type { useDraft } from '@/hooks/useDraft'
 import type { useRecorder } from '@/hooks/useRecorder'
+import { FADE_IN } from '@/lib/motion'
 import { hasNoVoice, isBusy, MIN_MS } from '@/lib/recorderMachine'
 import { getTake } from '@/lib/takes'
 
@@ -21,8 +24,14 @@ type AnswerInputProps = {
 }
 
 export function AnswerInput(props: AnswerInputProps) {
+  const plays = !props.writing && props.recorded && !isBusy(props.recorder.state)
+  const changed = useChanged(plays)
   // As high as the recorder, so that nothing below moves when the mode changes.
-  return <div className="flex min-h-53 flex-col items-stretch gap-2">{content(props)}</div>
+  return (
+    <div className={cn('flex min-h-53 flex-col items-stretch gap-2', changed && plays && FADE_IN)}>
+      {content(props)}
+    </div>
+  )
 }
 
 function content({

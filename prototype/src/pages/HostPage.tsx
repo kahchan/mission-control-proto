@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { Poster } from '@/components/brand/Poster'
+import { Wordmark } from '@/components/brand/Wordmark'
 import { AppShell } from '@/components/layout/AppShell'
 import { FacilitatorPanel, useSecretTaps } from '@/components/layout/FacilitatorPanel'
 import { AnswersTab } from '@/features/host/AnswersTab'
@@ -168,11 +170,16 @@ export default function HostPage() {
   return (
     <ShowContext value={ws.show ?? SAMPLE_SHOW}>
       {setup ? (
-        <main className="mx-auto flex w-full max-w-156 flex-col gap-8 px-4 py-6 lg:px-8 lg:py-8">
-          <p className="text-sm text-muted-foreground">Poducer</p>
-          <FormPage title="Set up your show">
-            <ShowForm show={null} submit="Continue" onSave={setUp} />
-          </FormPage>
+        <main className="flex min-h-dvh">
+          <div className="mx-auto flex w-full max-w-156 flex-col gap-8 px-4 py-6 lg:px-8 lg:py-8">
+            <Wordmark className="self-start" />
+            <FormPage title="Set up your show">
+              <ShowForm show={null} submit="Continue" onSave={setUp} />
+            </FormPage>
+          </div>
+          <div className="hidden w-1/2 lg:block">
+            <Poster art="listen" className="sticky top-0 h-dvh" />
+          </div>
         </main>
       ) : (
         <AppShell

@@ -1,3 +1,4 @@
+import { cn } from 'cn'
 import { type ReactNode, useState } from 'react'
 import { AnswerView } from '@/components/answer/AnswerView'
 import { type Shell, StepTitle } from '@/components/layout/FlowShell'
@@ -8,11 +9,14 @@ import { GUEST_QUESTIONS, QUESTION_NUMBERS } from '@/lib/content'
 import { formatDay } from '@/lib/dates'
 import { firstName } from '@/lib/model'
 import type { GuestSent, Mode, QuestionNumber } from '@/lib/model'
+import { LAND, LAND_NEXT } from '@/lib/motion'
 import { useShow } from '@/lib/show'
 
 export function ThanksScreen({
   state,
   takeKey,
+  landing,
+  onLanded,
   onChange,
   onSend,
   onPack,
@@ -20,6 +24,9 @@ export function ThanksScreen({
 }: {
   state: GuestState
   takeKey: (q: QuestionNumber) => string
+  /** True when the guest comes here from a send, and not to look again. */
+  landing: boolean
+  onLanded: () => void
   onChange: (step: GuestStep) => void
   onSend: () => void
   onPack: () => void
@@ -31,10 +38,10 @@ export function ThanksScreen({
 
   return shell(
     <>
-      <StepTitle>
+      <StepTitle className={cn(landing && LAND)}>
         {changed ? `Send the changes to ${hostFirst}?` : `Thank you, ${firstName(state.name)}.`}
       </StepTitle>
-      <dl className="flex flex-col divide-y">
+      <dl className={cn('flex flex-col divide-y', landing && LAND_NEXT)} onAnimationEnd={onLanded}>
         {QUESTION_NUMBERS.map((q) => (
           <Item
             key={q}
@@ -66,7 +73,9 @@ export function ThanksScreen({
           )}
         </Item>
       </dl>
-      <p className="text-sm text-muted-foreground">This was a test. Nothing left this device.</p>
+      <p className={cn('text-sm text-muted-foreground', landing && LAND_NEXT)}>
+        This was a test. Nothing left this device.
+      </p>
     </>,
     changed ? (
       <>

@@ -48,6 +48,7 @@ export default function FriendPage() {
   const [link] = useState(() => parseLink(location.hash))
   const [run, setRun] = useState(0)
   const [panel, setPanel] = useState(link.panel)
+  const [landing, setLanding] = useState(false)
   const [state, dispatch, reset] = usePersistentReducer(
     'poducer:friend',
     friendReducer,
@@ -79,6 +80,7 @@ export default function FriendPage() {
   }
   const send = () => {
     dispatch({ type: 'send' })
+    setLanding(true)
     go('thanks')
     if (!link.token || !state.use) return
     deliver({
@@ -197,6 +199,8 @@ export default function FriendPage() {
             state={state}
             questions={questions}
             takeKey={takeKey}
+            landing={landing}
+            onLanded={() => setLanding(false)}
             day={day}
             shell={shell}
             onChange={() => go('use')}

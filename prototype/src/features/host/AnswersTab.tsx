@@ -1,10 +1,13 @@
+import { cn } from 'cn'
 import { MessageCard } from '@/features/host/MessageCard'
 import { ReplyView } from '@/features/host/ReplyView'
 import { Status } from '@/features/host/Status'
+import { useChanged } from '@/hooks/useChanged'
 import { useMarkSeen } from '@/hooks/useMarkSeen'
 import { GUEST_QUESTIONS, QUESTION_NUMBERS } from '@/lib/content'
 import { firstName } from '@/lib/model'
 import type { Episode, Workspace } from '@/lib/model'
+import { FADE_IN } from '@/lib/motion'
 import { useShow } from '@/lib/show'
 import { guestLink, guestWords, hostStore } from '@/lib/store'
 
@@ -21,6 +24,7 @@ export function AnswersTab({
 }) {
   const show = useShow()
   const fresh = useMarkSeen(ws, episode)
+  const arrived = useChanged(episode.status === 'answered')
   const name = firstName(episode.guest)
 
   if (episode.status !== 'answered') {
@@ -43,7 +47,7 @@ export function AnswersTab({
   }
 
   return (
-    <div className="flex max-w-140 flex-col gap-8 text-sm">
+    <div className={cn('flex max-w-140 flex-col gap-8 text-sm', arrived && FADE_IN)}>
       <div className="flex flex-col gap-4">
         {fresh && <Status mark="new">New</Status>}
         <ul className="flex flex-col divide-y">

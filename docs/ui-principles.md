@@ -14,9 +14,9 @@ The three MVP boards use **18 font sizes, 15 gap values and 9 corner radii**. Ga
 2. **Space first, then a line, then a box.** No box in a box. No line next to a box edge.
 3. **Inside is tighter than outside.** The gap around a group is at least 1.5 times the largest gap in it.
 4. **The control says it.** No grey sentence under a heading. One plain sentence is permitted where a person gives a name, a voice or permission.
-5. **Colour means state.** Blue = new, link or focus. Red = recording or deletion. All else is ink on white.
+5. **Colour means state.** Orange = recording or new. Red = deletion. Blue = a link in a message, which looks like the phone's own. All else is ink on white, and a text button has an underline.
 6. **Nothing jumps.** Start and stop share one position. The main action does not move between states.
-7. **Tinted page = message. White page = Poducer.** This replaces the tags (A3).
+7. **Tinted page = message. White page = dopod.** This replaces the tags (A3).
 
 ## 2. Spacing
 
@@ -80,49 +80,63 @@ One family: **Hanken Grotesk Variable**, 400, 500 and 600. It replaced Inter, th
 ```css
 :root {
   color-scheme: light;
-  --radius: 0.625rem;                          /* 10px */
+  --radius: 0.625rem;
   --background: oklch(1 0 0);
-  --foreground: oklch(0.22 0.01 265);          /* #181B1F ink */
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.01 265);
+  --foreground: #141414;
+  --paper: #f6f6f4;
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.22 0.01 265);
-  --primary: oklch(0.22 0.01 265);
+  --popover-foreground: var(--foreground);
+  --primary: var(--foreground);
   --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.965 0.003 265);
-  --secondary-foreground: oklch(0.22 0.01 265);
-  --muted: oklch(0.965 0.003 265);             /* #F2F3F5 */
-  --muted-foreground: oklch(0.48 0.015 265);   /* #595E66 */
-  --accent: oklch(0.945 0.004 265);            /* #EBEDEF */
-  --accent-foreground: oklch(0.22 0.01 265);
-  --destructive: oklch(0.5 0.185 27);          /* #B51F1F */
-  --border: oklch(0.905 0.005 265);            /* #DEE0E3, lines only */
-  --input: oklch(0.62 0.012 265);              /* #83868E, control edges */
-  --ring: oklch(0.52 0.19 262);                /* #245FD4 */
-  --signal: oklch(0.5 0.19 262);               /* #1E59CD, new and links */
-  --record: oklch(0.63 0.22 26);               /* #F1393A */
-  --message: oklch(0.925 0.006 265);           /* #E4E6EA, message page */
-}
-```
+  --muted: oklch(0.965 0.003 106);
+  --muted-foreground: oklch(0.48 0.004 106);
+  --accent: oklch(0.945 0.004 106);
+  --destructive: oklch(0.5 0.185 27);
+  --border: oklch(0.905 0.004 106);
+  --input: oklch(0.62 0.004 106);
+  --ring: var(--foreground);
+  --sidebar: var(--paper);
+  --sidebar-accent: oklch(0.935 0.004 106);
+  /* Only for a link in a message, which looks like the phone's own. */
+  --signal: oklch(0.5 0.19 262);
+  /* The orange piece of the brand: a recording, or something new. */
+  --record: #ff6a00;
+  --message: oklch(0.925 0.004 106);
+}```
 
 Contrast, calculated twice from the tokens:
 
 | Pair | Ratio | Needs |
 |---|---|---|
-| Ink on white / muted / message | 17.3 / 15.6 / 13.9 | 4.5 |
+| Ink on white / muted / message | 18.4 / 16.7 / 14.8 | 4.5 |
 | Grey text on white / muted / message | 6.5 / 5.9 / 5.2 | 4.5 |
 | Blue on white / message | 6.2 / 5.0 | 4.5 |
 | Red on white | 6.6 | 4.5 |
 | Control edge on white | 3.6 | 3 |
-| Focus outline on white | 5.7 | 3 |
-| Record dot on ink | 4.4 | 3 |
+| Focus outline (ink) on white | 18.4 | 3 |
+| Orange on ink | 6.4 | 3 |
+| **Orange on white** | **2.9** | **3** |
 
+- **Orange on white fails, so it never says something alone.** The "New" mark has an ink ring and a word. The record button has an ink ring of 88, a label and the timer.
 - **A control edge on the message tint is 2.9, which fails.** A field on a tinted area always has a white fill.
 - **Focus:** a solid 2 px outline with a 2 px offset. The shadcn glow is too weak.
 - **Disabled:** grey fill with grey text, not 50% opacity.
 - **Radius:** 6 for nav rows and checkboxes, 10 for buttons and inputs, 14 for choices and dialogs. Circles only for record, play, radio and avatar.
 - **Shadow:** only on a layer that floats, such as a sheet, dialog or menu.
-- **A brand replaces:** the font, `--primary`, `--signal`, `--ring` and `--radius`. **It does not replace** `--record`, `--destructive`, `--input` or `--muted-foreground`.
+- **A brand replaces:** the font, `--primary`, `--ring` and `--radius`. **It does not replace** `--record`, `--destructive`, `--input` or `--muted-foreground`.
+
+### Brand
+
+- **Name:** dopod, always lower case. Use the Line logo in its small cut (`components/brand/Wordmark.tsx`). The orange dot is in the second o.
+- **Where the logo is:** the setup page, the bottom of the host nav, and "Powered by" for guests and friends. Guests and friends see the show's brand first.
+- **Posters** (`components/brand/Poster.tsx`): only on a page with nothing on it, never beside work or a form. One orange piece in each. They have their own grid: 40 from the left, a headline of 60 at 800, small type of 12 in the system mono. The type limits in section 3 do not apply to them.
+
+| Poster | Page |
+|---|---|
+| What did you say that Friday? | Set up your show, laptop only |
+| The good one is next. | No episodes yet |
+| Ask the people who were there. | No friends named yet |
+| Say the part you left out. | The root page, with no link |
 
 ## 5. Layout
 
@@ -179,11 +193,11 @@ Contrast, calculated twice from the tokens:
 
 | Component | Design | States |
 |---|---|---|
-| **Recorder** | No box. Fixed slots: record button 88, label 24, then 44 for the text buttons. During a recording, the timer takes the place of the text buttons. The answer area is at least 212 high in each mode, so the text below it does not move. Ink circle with a 32 red dot | Ready, asking, recording, near the limit, saved, failed |
+| **Recorder** | No box. Fixed slots: record button 88, label 24, then 44 for the text buttons. During a recording, the timer takes the place of the text buttons. The answer area is at least 212 high in each mode, so the text below it does not move. The middle of the logo: ink circle, a white disc of 52, an orange dot of 28. The dot becomes a rounded square during a recording | Ready, asking, recording, near the limit, saved, failed |
 | **Microphone refused or missing** | The same area becomes a text field with focus | Refused: how to allow it, and "Try again". Missing: the field only |
 | **Player** | Play button 44, track 4, time in equal-width numbers | Loading, ready, playing, paused, ended, cleared |
 | **ChoiceCard** | At least 56 high, radio on the left, label 16/500. Chosen = 2 px ink edge, no change in size | Empty, hover, focus, chosen, missing. Nothing is chosen at first (F2) |
-| **Message page** | Tinted page, system font, sender's face and name, one white bubble with a link preview. No Poducer nav | Received |
+| **Message page** | Tinted page, system font, sender's face and name, one white bubble with a link preview. No dopod nav | Received |
 | **Message preview (host)** | The same bubble on a tinted area | Reading, editing |
 | **Status** | An 8 px mark and 14 px words. The marks differ in shape, not only in colour | Not sent, Copied, Opened, Answered, Said no, Took it back, **New** |
 | **PersonRow** | At least 64 high: name, role, contact, "Remove" | Normal, removed with undo, no contact (H4) |
@@ -265,10 +279,16 @@ After: a list and a detail pane.
 | Button press | Feedback | Scale 0.97, 100 ms |
 | Record dot to stop square | Shows the state | 200 ms, `cubic-bezier(0.23,1,0.32,1)` |
 | Ring around the record button | Proof that the microphone hears you | Follows the real voice level |
-| Collapsible, person added | No jump | 200 ms |
+| Collapsible | No jump | 200 ms |
 | Nav sheet | Shows where it came from | 280 ms in, 200 ms out |
+| Move a host doc segment | Shows what changed place. The button stays under the pointer | Slide, 200 ms |
+| News that comes while the host looks | You see that it is new | Fade, 200 ms |
+| Thank-you page, after the first send | The one moment to enjoy | Fade and up 8, 280 ms. The rest follows after 60 ms |
+| Friend's "Your name" | Follows from the choice above it | Fade and down 8, 200 ms |
+| Player after a recording | The recording became this | Fade, 200 ms |
+| Menu, popover | Comes from its button | Scale 0.97 and fade, 150 ms in, 100 ms out |
 
-Tabs, lists, steps and "New" marks have no motion. With reduced motion, only a 120 ms fade stays.
+Nothing moves because a screen opened. Tabs, lists, steps and "New" marks have no motion. With reduced motion, only a 120 ms fade stays.
 
 ## 9. Review checklist
 
@@ -280,7 +300,7 @@ Reject the screen if one answer is "no".
 4. Is it free of cards, badges and boxes in boxes?
 5. Is it inside the limit for type sizes?
 6. Is there no grey sentence under a heading, and one promise sentence at most?
-7. Is blue only new, link or focus? Is red only recording or deletion?
+7. Is orange only recording or new? Is red only deletion? Is blue only a link in a message?
 8. At 390 × 664, is the main action visible with no scroll?
 9. With the keyboard open, is the field visible?
 10. On a laptop, is the action 32 px below the content?
@@ -291,7 +311,7 @@ Reject the screen if one answer is "no".
 15. Is consent empty at first?
 16. Is each status clear without colour?
 17. Is it free of placeholders, past dates, pronouns for the guest, and design tags?
-18. Cover the logo: is it clear whether this is a message or Poducer?
+18. Cover the logo: is it clear whether this is a message or dopod?
 
 ## Rules added from "How to unslop your UI"
 

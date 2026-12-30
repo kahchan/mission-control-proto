@@ -1,5 +1,7 @@
+import { cn } from 'cn'
 import { Check } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { Wordmark } from '@/components/brand/Wordmark'
 import { ShowArt } from '@/components/layout/ShowArt'
 import { SideNav } from '@/components/layout/SideNav'
 import { Button } from '@/components/ui/button'
@@ -41,8 +43,8 @@ export function FlowShell({
 }: FlowShellProps) {
   const show = useShow()
   const poweredBy = (
-    <span className="text-sm text-muted-foreground" onClick={onSecretTap}>
-      Powered by Poducer
+    <span className="flex items-center gap-2 text-sm text-muted-foreground" onClick={onSecretTap}>
+      Powered by <Wordmark className="h-6 text-foreground" />
     </span>
   )
 
@@ -106,9 +108,12 @@ export function FlowShell({
   )
 }
 
-export function StepTitle({ children }: { children: ReactNode }) {
+export function StepTitle({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <h1 tabIndex={-1} className="text-2xl font-semibold text-balance outline-none lg:text-3xl">
+    <h1
+      tabIndex={-1}
+      className={cn('text-2xl font-semibold text-balance outline-none lg:text-3xl', className)}
+    >
       {children}
     </h1>
   )

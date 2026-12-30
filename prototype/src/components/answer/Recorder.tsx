@@ -36,10 +36,12 @@ export function Recorder({ recorder, problem, onType, onSkip }: RecorderProps) {
             aria-label={recording ? 'Stop recording' : 'Start recording'}
             className="flex size-22 items-center justify-center rounded-full bg-primary transition-[scale] duration-100 active:scale-[0.97]"
           >
-            <span
-              data-recording={recording}
-              className="size-8 rounded-[1rem] bg-record transition-[border-radius,background-color,scale,opacity] duration-200 ease-out-strong in-disabled:opacity-40 data-[recording=true]:scale-90 data-[recording=true]:rounded-sm data-[recording=true]:bg-primary-foreground"
-            />
+            <span className="flex size-13 items-center justify-center rounded-full bg-background">
+              <span
+                data-recording={recording}
+                className="size-7 rounded-[0.875rem] bg-record transition-[border-radius,scale,opacity] duration-200 ease-out-strong in-disabled:opacity-40 data-[recording=true]:scale-90 data-[recording=true]:rounded-sm"
+              />
+            </span>
           </button>
         </div>
         <span aria-hidden="true" className="font-medium tabular-nums">

@@ -308,7 +308,8 @@ function movedEpisode(episode: Episode, recordOn: string, time: string): Episode
   const redate = <T extends Episode | Friend>(p: T): T => ({
     ...p,
     message: p.message?.replace(dayPattern(episode.recordOn), formatDay(recordOn)) ?? null,
-    ...((p.status === 'copied' || p.status === 'opened') && { outdated: true }),
+    // Also for a no, which the friend can still change.
+    ...(['copied', 'opened', 'declined'].includes(p.status) && { outdated: true }),
   })
   return { ...redate(episode), recordOn, time, friends: episode.friends.map(redate) }
 }

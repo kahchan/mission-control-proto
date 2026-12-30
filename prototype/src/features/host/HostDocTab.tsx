@@ -15,6 +15,7 @@ import { buildDoc, citedSources, itemLabel, moved, replyWords } from '@/lib/host
 import type { DocItem, DocSegment } from '@/lib/hostDoc'
 import { firstName } from '@/lib/model'
 import type { Episode, Reply } from '@/lib/model'
+import { glide } from '@/lib/motion'
 import { docAnsweredAt, docKey } from '@/lib/nextStep'
 import { researchFor } from '@/lib/research'
 import { hostStore } from '@/lib/store'
@@ -35,6 +36,7 @@ export function HostDocTab({ episode }: { episode: Episode }) {
   const cited = citedSources(doc, sources)
   const guest = firstName(episode.guest)
   const toggle = useRef<HTMLButtonElement>(null)
+  const article = useRef<HTMLElement>(null)
   useSendSeen(docKey(episode.id), docAnsweredAt(episode) || null)
 
   // One button for Print and Done, so the focus has a place to stay.
@@ -55,18 +57,26 @@ export function HostDocTab({ episode }: { episode: Episode }) {
 
   const move = (id: string, by: -1 | 1) => {
     const order = doc.segments.map((s) => s.id)
-    flushSync(() =>
-      hostStore.dispatch({ type: 'setOrder', id: episode.id, order: moved(order, id, by) }),
+    const section = document.getElementById(`segment-${id}`)
+    if (!section || !article.current) return
+    // The page header moves too, or it would jump while the segments slide.
+    const blocks = [article.current.previousElementSibling, ...article.current.children]
+    glide(
+      () =>
+        flushSync(() =>
+          hostStore.dispatch({ type: 'setOrder', id: episode.id, order: moved(order, id, by) }),
+        ),
+      blocks.filter((block) => block instanceof HTMLElement),
+      section,
     )
     // The focus follows the segment. At an end, it goes to the button that still works.
-    const section = document.getElementById(`segment-${id}`)
-    const same = section?.querySelector<HTMLButtonElement>(`[data-move="${by}"]`)
-    const other = section?.querySelector<HTMLButtonElement>(`[data-move="${-by}"]`)
-    ;(same?.disabled ? other : same)?.focus()
+    const same = section.querySelector<HTMLButtonElement>(`[data-move="${by}"]`)
+    const other = section.querySelector<HTMLButtonElement>(`[data-move="${-by}"]`)
+    ;(same?.disabled ? other : same)?.focus({ preventScroll: true })
   }
 
   return (
-    <article className="flex max-w-180 flex-col gap-8 text-sm print:gap-4">
+    <article ref={article} className="flex max-w-180 flex-col gap-8 text-sm print:gap-4">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         {/* The page header has the name and the date. Paper does not have the page header. */}
         <div className="flex min-w-0 flex-col gap-1">
@@ -98,7 +108,7 @@ export function HostDocTab({ episode }: { episode: Episode }) {
         <section
           key={segment.id}
           id={`segment-${segment.id}`}
-          className="flex flex-col gap-4 print:gap-2"
+          className="relative flex flex-col gap-4 bg-background print:gap-2"
         >
           <div className="flex flex-col gap-2 print:gap-1">
             <div className="flex items-center justify-between gap-2">
