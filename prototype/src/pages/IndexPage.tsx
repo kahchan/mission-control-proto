@@ -5,7 +5,8 @@ import { Wordmark } from '@/components/brand/Wordmark'
 export default function IndexPage() {
   return (
     <main className="flex min-h-dvh flex-col items-center bg-foreground text-paper">
-      <div className="flex w-full max-w-134 grow flex-col justify-between gap-8 pb-8">
+      {/* As wide as the poster can be with the line below it still on the screen. */}
+      <div className="flex w-full max-w-[clamp(20rem,calc((100dvh-6rem)*0.674),33.5rem)] grow flex-col justify-between gap-8 pb-8">
         <Poster art="speak" />
         <div className="flex items-center justify-between gap-4 px-8">
           <Wordmark />
